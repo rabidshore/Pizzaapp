@@ -51,7 +51,7 @@ export const RECIPE = {
 export const FLOURS = [
   { id: "caputo-pizzeria", name: "Caputo Pizzeria 00", protein: 12.5, W: 265, notes: "~24 h room temp max (video says W≈290); blend 10–20 % stronger flour for long cold." },
   { id: "dallagiovanna-napoletana", name: "Dallagiovanna La Napoletana", protein: 12, W: 310, PL: 0.6, notes: "Tipo 00. W 310, P/L 0.60, protein 12 % (retailer spec sheet, 2026-11-28). Made for ~24 h room temp; balanced, extensible dough." },
-  { id: "dallagiovanna-uniqua-blu", name: "Dallagiovanna Uniqua Blu (Tipo 1)", protein: null, W: 340, notes: "W≈340 per the same video (unconfirmed). 10 % pushes past 24 h; 15–20 % for longer." },
+  { id: "dallagiovanna-uniqua-blu", name: "Dallagiovanna Uniqua (Tipo 1)", protein: 15, W: 380, PL: 0.55, notes: "Tipo 1. W 380, P/L 0.50–0.60, protein 15 %, up to 85 % hydration (retailer spec, 2026-11-28). Alone: 44–48 h at 18–20 °C, or up to 8 days cold. Blend 10 % for >24 h RT, 15–20 % for longer." },
   { id: "manitoba", name: "Manitoba / strong flour", protein: 14, W: 350, notes: "Strengthener: 10–30 % extends fermentation tolerance and chew (NY)." },
   { id: "bread", name: "Bread flour (generic)", protein: 12.5, W: null, notes: "NY-style base." },
   { id: "plain", name: "Plain wheat flour (hvedemel)", protein: 10.5, W: 180, notes: "Weak; short ferments only, or blend ≤ 30 %." },
