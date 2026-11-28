@@ -47,10 +47,10 @@ export const RECIPE = {
 
 // Flour library. Values are typical figures for each type, NOT verified per bag:
 // edit them in the Gear tab to match what is printed on your bag.
-// protein = % ; W = Chopin alveograph strength (null = unknown).
+// protein = % ; W = Chopin alveograph strength; PL = tenacity/extensibility ratio (null = unknown).
 export const FLOURS = [
   { id: "caputo-pizzeria", name: "Caputo Pizzeria 00", protein: 12.5, W: 265, notes: "~24 h room temp max (video says W≈290); blend 10–20 % stronger flour for long cold." },
-  { id: "dallagiovanna-napoletana", name: "Dallagiovanna La Napoletana", protein: null, W: 310, notes: "W≈310 per a pizzaiolo's video (check bag). Made for ~24 h room temp." },
+  { id: "dallagiovanna-napoletana", name: "Dallagiovanna La Napoletana", protein: 12, W: 310, PL: 0.6, notes: "Tipo 00. W 310, P/L 0.60, protein 12 % (retailer spec sheet, 2026-11-28). Made for ~24 h room temp; balanced, extensible dough." },
   { id: "dallagiovanna-uniqua-blu", name: "Dallagiovanna Uniqua Blu (Tipo 1)", protein: null, W: 340, notes: "W≈340 per the same video (unconfirmed). 10 % pushes past 24 h; 15–20 % for longer." },
   { id: "manitoba", name: "Manitoba / strong flour", protein: 14, W: 350, notes: "Strengthener: 10–30 % extends fermentation tolerance and chew (NY)." },
   { id: "bread", name: "Bread flour (generic)", protein: 12.5, W: null, notes: "NY-style base." },
