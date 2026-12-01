@@ -87,3 +87,11 @@ test("flour blend math", () => {
 test("RT calibration reproduces video baseline (0.1 % fresh, 24 h at 18 °C)", () => {
   near(freshYeastPct([{ hours: 24, tempC: 18 }], RECIPE.dough.yeastCalRT), 0.1, 0.005);
 });
+
+import { readFileSync } from "node:fs";
+import { APP_VERSION } from "../public/src/version.js";
+test("service worker cache name matches APP_VERSION", () => {
+  const sw = readFileSync(new URL("../public/sw.js", import.meta.url), "utf8");
+  assert.match(sw, new RegExp(`const CACHE = "pizza-${APP_VERSION.replace(/\./g, "\\.")}"`));
+  assert.match(sw, /src\/version\.js/);
+});

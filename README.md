@@ -16,6 +16,8 @@ Personal pizza PWA: dough calculator, fermentation timeline, equipment notes, ba
 Data lives in the phone's localStorage. Use Export or Import (JSON) for backups.
 
 ## Dev
+Bump `APP_VERSION`/`APP_DATE` in `public/src/version.js` and the `CACHE` name in `public/sw.js` with every shipped change. The version shows at the bottom of the Gear tab, and a test checks that the two match.
+
 ```
 npm test        # calc unit tests (node --test)
 npm start       # serve locally on :5173
