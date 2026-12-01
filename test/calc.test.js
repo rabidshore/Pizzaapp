@@ -6,11 +6,14 @@ import { methodSteps } from "../public/src/method.js";
 
 const near = (a, b, tol) => assert.ok(Math.abs(a - b) <= tol, `${a} not within ${tol} of ${b}`);
 
-test("yeast model anchors", () => {
-  near(freshYeastPct([{ hours: 24, tempC: 20 }]), 0.15, 0.001);
-  near(freshYeastPct([{ hours: 8, tempC: 22 }]), 0.48, 0.05);
-  near(freshYeastPct([{ hours: 2, tempC: 20 }, { hours: 48, tempC: 4 }, { hours: 4, tempC: 20 }]), 0.17, 0.05);
-  near(yeastPct([{ hours: 24, tempC: 20 }], "instant"), 0.05, 0.001);
+test("yeast model reproduces Craig's table and worked examples (IDY)", () => {
+  const idy = (st) => yeastPct(st, "instant");
+  near(idy([{ hours: 2, tempC: 22.2 }, { hours: 48, tempC: 3.9 }, { hours: 2, tempC: 22.2 }]), 0.094, 0.005);
+  near(idy([{ hours: 1, tempC: 22.2 }, { hours: 24, tempC: 3.9 }, { hours: 3, tempC: 22.2 }]), 0.138, 0.007);
+  near(idy([{ hours: 24, tempC: 18.3 }]), 0.040, 0.003);
+  near(idy([{ hours: 12, tempC: 20 }]), 0.077, 0.001);
+  near(idy([{ hours: 24, tempC: 20 }]), 0.029, 0.002);
+  near(idy([{ hours: 8, tempC: 20 }]), 0.128, 0.01);
   assert.equal(freshYeastPct([{ hours: 0, tempC: 20 }]), 0);
 });
 

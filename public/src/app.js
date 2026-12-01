@@ -158,8 +158,8 @@ function render() {
   $("#yeast-note").textContent =
     `Yeast ${y.toFixed(3)} % (${d.yeastType}) ≈ ${eq.toFixed(1)} h-equivalent at 20 °C. ` +
     (state.plan.mode === "cold"
-      ? `Cold calibration is not yet validated by a real bake, so watch the dough. If it over-proofs, lower the calibration; if it under-proofs, raise it.`
-      : `Room-temp calibration ${state.dough.yeastCalRT} comes from your 24 Nov bake. If the dough over-proofs, lower it; if it under-proofs, raise it.`);
+      ? `Cold uses TXCraig1\u2019s yeast model as published (calibration 1.0). It hasn\u2019t been checked in your fridge yet. If the dough over-proofs, lower the calibration; if it under-proofs, raise it.`
+      : `Room temp: TXCraig1\u2019s model × ${state.dough.yeastCalRT} (set to match the video baseline). If the dough over-proofs, lower it; if it under-proofs, raise it.`);
 
   const wt = waterTemp({ targetDough: 23.5, flourTemp: state.plan.rtTemp, roomTemp: state.plan.rtTemp, friction: EQUIPMENT.mixer.frictionC });
   $("#water-temp").textContent = `Water temp for ~23.5 °C dough: ${Math.round(wt)} °C (Kenwood friction ≈ ${EQUIPMENT.mixer.frictionC} °C).`;

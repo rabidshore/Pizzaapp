@@ -1,9 +1,19 @@
 // Pure calculation functions. No DOM. Tested in test/calc.test.js.
 
-// Relative fermentation rate vs 20 °C. Rate roughly doubles every ~9 °C in the
-// 4–30 °C range. Empirical; tune via dough.yeastCalRT / yeastCalCold.
+// Yeast model = TXCraig1's baker's yeast prediction model (pizzamaking.com,
+// topic 26831), which fits yeast growth rate vs temperature (Gänzle et al. 1998):
+//   rate(T) = a · x^b · e^(c·x),  x = 45 − T,  a = 0.02645608, b = 2.037020784, c = −0.198964236
+// Multi-stage schedules (bulk RT → fridge → temper) are summed as hours × rate,
+// expressed as equivalent hours at 20 °C.
+const CR = { tmax: 45, a: 0.02645608, b: 2.037020784, c: -0.198964236 };
+function craigRate(tempC) {
+  const x = Math.max(0.01, CR.tmax - tempC);
+  return CR.a * Math.pow(x, CR.b) * Math.exp(CR.c * x);
+}
+const RATE_20 = craigRate(20);
+// Relative fermentation rate vs 20 °C (≈0.11 at 4 °C, ≈0.79 at 18 °C, ≈1.26 at 22 °C).
 export function fermentRate(tempC) {
-  return Math.pow(2, (tempC - 20) / 9);
+  return craigRate(tempC) / RATE_20;
 }
 
 // Fermentation stages -> equivalent hours at 20 °C.
@@ -11,17 +21,17 @@ export function equivalentHours(stages) {
   return stages.reduce((s, st) => s + st.hours * fermentRate(st.tempC), 0);
 }
 
-// Fresh-yeast % (of total flour) for a given fermentation schedule.
-// Model: yeast% = C * eqHours^-1.2, anchored at ~0.15 % fresh for 24 h @ 20 °C.
-// Sanity anchors: 8 h @ 22 °C ≈ 0.5 %, 48 h fridge + 4 h RT ≈ 0.2 %.
-const YEAST_C = 0.15 * Math.pow(24, 1.2);
+// Yeast % vs equivalent hours: power-law fit to Craig's table at 20 °C
+// (IDY 0.128 % @ 8 h, 0.077 % @ 12 h, 0.029 % @ 24 h → exponent ≈ 1.38).
+// Reproduces his worked examples: 2 h@22 °C + 48 h@4 °C + 2 h@22 °C → 0.094 % IDY;
+// 1 h@22 °C + 24 h@4 °C + 3 h@22 °C → 0.138 % IDY. End point = "ready to bake" (~2× rise).
+const IDY_12H = 0.077, EXP = 1.38;
+export const YEAST_FACTORS = { fresh: 1, instant: 1 / 3.1, active: 1.31 / 3.1 }; // Craig: 1 g IDY ≈ 1.31 g ADY ≈ 3.1 g fresh
 export function freshYeastPct(stages, calibration = 1) {
   const eq = equivalentHours(stages);
   if (eq <= 0) return 0;
-  return Math.min(3, (YEAST_C * Math.pow(eq, -1.2)) * calibration);
+  return Math.min(3, IDY_12H * 3.1 * Math.pow(12 / eq, EXP) * calibration);
 }
-
-export const YEAST_FACTORS = { fresh: 1, instant: 1 / 3, active: 0.4 };
 
 export function yeastPct(stages, type = "fresh", calibration = 1) {
   return freshYeastPct(stages, calibration) * (YEAST_FACTORS[type] ?? 1);
@@ -100,8 +110,9 @@ export function buildTimeline(p) {
     } else {
       push("Bulk into fridge", coldStart, `Covered tub, fridge ${p.coldHours} h. Ball when tempering starts.`, 0);
     }
-    const bulkStart = coldStart - p.bulkHours * H;
-    if (p.bulkHours > 0) push("Room-temp bulk", bulkStart, `${p.bulkHours} h at room temp before fridge.`, p.bulkHours * 60);
+    const cb = p.coldBulkHours ?? 1;
+    const bulkStart = coldStart - cb * H;
+    if (cb > 0) push("Room-temp bulk", bulkStart, `${cb} h at room temp before fridge.`, cb * 60);
     t = bulkStart;
   } else {
     const ballAt = bakeStart - (p.rtHours - p.bulkHours) * H;
@@ -111,7 +122,7 @@ export function buildTimeline(p) {
     t = bulkStart;
   }
   const mixStart = t - (p.mixMin + p.restMin) * M;
-  push("Mix", mixStart, `Kenwood spiral hook: water+yeast, flour, min speed ${p.mixMin} min; salt last; rest ${p.restMin} min.`, p.mixMin + p.restMin);
+  push("Mix", mixStart, `Kenwood spiral hook, mix to a 23–24 °C core (~${p.mixMin} min), salt at ~19 °C; rest ${p.restMin} min. See Method.`, p.mixMin + p.restMin);
   if (p.preferment && p.preferment !== "none") {
     const pfAt = mixStart - p.prefermentHours * H;
     push(`Make ${p.preferment}`, pfAt, `Mix preferment, ${p.prefermentHours} h at room temp (or per plan).`, 5);
@@ -123,7 +134,7 @@ export function buildTimeline(p) {
 export function stagesFromPlan(p) {
   if (p.mode === "cold") {
     return [
-      { hours: p.bulkHours, tempC: p.rtTemp },
+      { hours: p.coldBulkHours ?? 1, tempC: p.rtTemp },
       { hours: p.coldHours, tempC: p.fridgeTemp ?? 4 },
       { hours: p.temperHours, tempC: p.rtTemp },
     ];

@@ -3,9 +3,10 @@
 // Bump `version` and add a changelog line for every baseline change.
 
 export const RECIPE = {
-  version: 5,
+  version: 6,
   name: "House Neapolitan (video baseline)",
   changelog: [
+    "v6 2026-12-01: Yeast model replaced by TXCraig1\u2019s prediction model (pizzamaking.com): temperature curve + yeast-vs-time fit reproduce his table and worked examples. Cold calibration 1.0 = Craig. RT calibration 0.78 keeps the video baseline (0.1 % fresh, 24 h at 18 °C). Separate RT bulk for cold mode (default 1 h). Yeast conversions: 1 IDY = 1.31 ADY = 3.1 fresh.",
     "v5 2026-11-24: Baseline = pizzaiolo video recipe, by user choice: 90 % Dallagiovanna 00 + 10 % Uniqua Blu, 62 % hydration, 3 % salt, no oil, 0.1 % fresh yeast for 24 h at 18 °C (10 h bulk + 14 h balls), 6 × 270 g, dough 23.5 °C. Room-temp yeast calibration 0.55 reproduces 0.1 % (replaces 0.23 from own 22 °C bake). Kenwood friction 20 °C (video: 15 °C water + 17 °C flour → 23.6 °C).",
     "v4 2026-11-24: Method switched to mixing by temperature (hold back 20 % water, salt at ~19 °C, stop at 23–24 °C, 10 min rest), plus re-balling. Dallagiovanna flours added (W from video, unconfirmed).",
     "v3 2026-11-24: Yeast recalibrated from bake 2026-11-24 (0.3 g fresh / ~805 g flour peaked at ~19 h, ~22 °C): room-temp calibration 0.23. Cold calibration still 1.0, unvalidated.",
@@ -21,9 +22,9 @@ export const RECIPE = {
     sugar: 0,
     residue: 2,
     yeastType: "fresh",
-    // Per-mode yeast-model multipliers. RT 0.55 = video baseline (0.1 % fresh, 24 h @ 18 °C).
-    // Own bake 2026-11-24 at ~22 °C fitted 0.23 instead. Cold not yet validated.
-    yeastCalRT: 0.55,
+    // Multipliers on Craig's model. RT 0.78 reproduces the video baseline (0.1 % fresh,
+    // 24 h @ 18 °C); own bake 2026-11-24 at ~22 °C suggested ~0.4. Cold 1.0 = Craig, not yet validated here.
+    yeastCalRT: 0.78,
     yeastCalCold: 1,
     preferment: { type: "none", flourPct: 30 },
     style: "neapolitan",
@@ -33,7 +34,8 @@ export const RECIPE = {
     mode: "rt",           // 'rt' = 24 h room temp, 'cold' = fridge
     rtHours: 24,
     rtTemp: 18,
-    bulkHours: 10,        // rt: bulk before balling; cold: RT bulk before fridge
+    bulkHours: 10,        // rt: bulk before balling
+    coldBulkHours: 1,     // cold: RT bulk before fridge
     coldHours: 48,
     fridgeTemp: 4,
     temperHours: 4,
@@ -74,7 +76,7 @@ export const PRESETS = {
     blurb: "Thinner, foldable, crisp-chewy. Oil + sugar for browning over a 6–8 min bake; cold-fermented.",
     dough: { style: "newyork", balls: 3, ballWeight: 330, hydration: 62, salt: 2.2, oil: 3, sugar: 1.5,
       flours: [{ id: "caputo-pizzeria", pct: 70 }, { id: "manitoba", pct: 30 }] },
-    plan: { mode: "cold", bulkHours: 1, coldHours: 48, temperHours: 3, ballBeforeCold: true },
+    plan: { mode: "cold", coldBulkHours: 1, coldHours: 48, temperHours: 3, ballBeforeCold: true },
   },
 };
 
