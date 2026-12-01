@@ -1,5 +1,6 @@
 import { RECIPE, EQUIPMENT, FLOURS, PRESETS } from "./recipe.js";
 import { methodSteps } from "./method.js";
+import { APP_VERSION, APP_DATE } from "./version.js";
 import { calcDough, yeastPct, stagesFromPlan, equivalentHours, buildTimeline, toICS, waterTemp, YEAST_FACTORS, blendFlour } from "./calc.js";
 
 const $ = (s) => document.querySelector(s);
@@ -244,6 +245,7 @@ function renderGear() {
       <div id="gear-flours"></div>
       <div class="row"><input id="new-flour" placeholder="New flour name" style="flex:1"><button id="add-flour" class="ghost">Add</button></div></div>` +
     `<div class="card"><h2>Tools</h2><ul class="small">${e.tools.map((t) => `<li>${t}</li>`).join("")}</ul></div>`;
+  $("#app-version").textContent = `Pizza Lab ${APP_VERSION} (${APP_DATE}) · house recipe v${RECIPE.version}`;
   $("#changelog").innerHTML = RECIPE.changelog.map((c) => `<li>${c}</li>`).join("");
   renderGearFlours();
   $("#gear-flours").addEventListener("input", (ev) => {
